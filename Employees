@@ -1,0 +1,108 @@
+# Advanced Employee Salary Analysis
+# Author: Steven Muhoza
+# Description: Collect employee salaries and perform advanced statistical analysis including PCA, correlation, and more.
+
+import statistics
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from scipy.stats import skew, kurtosis, zscore
+from sklearn.decomposition import PCA
+
+# Create empty dictionary to store employees
+employees = {}
+
+# Input loop for employee data
+while True:
+    name = input("Enter employee name (or 'stop' to finish): ")
+    if name.lower() == 'stop':
+        break
+
+    try:
+        salary_in_USD = float(input(f"Enter salary amount in USD for {name}: "))
+    except ValueError:
+        print("Please enter a valid number for salary.")
+        continue
+    
+    employees[name] = salary_in_USD
+
+# Check if any employees were entered
+if not employees:
+    print("No employee data entered.")
+    exit()
+
+# Convert to DataFrame for advanced analysis
+df = pd.DataFrame(list(employees.items()), columns=['Employee', 'Salary'])
+
+salaries = df['Salary'].values
+
+# Basic statistics
+mean_salary = np.mean(salaries)
+median_salary = np.median(salaries)
+try:
+    mode_salary = statistics.mode(salaries)
+except statistics.StatisticsError:
+    mode_salary = "No unique mode"
+max_salary = np.max(salaries)
+min_salary = np.min(salaries)
+salary_range = max_salary - min_salary
+variance_salary = np.var(salaries, ddof=1)
+std_dev_salary = np.std(salaries, ddof=1)
+cv_salary = std_dev_salary / mean_salary
+percentile_25 = np.percentile(salaries, 25)
+percentile_75 = np.percentile(salaries, 75)
+percentile_90 = np.percentile(salaries, 90)
+skewness_salary = skew(salaries)
+kurtosis_salary = kurtosis(salaries)
+z_scores = zscore(salaries)
+
+# Display statistics
+print("\n===== Employee Salary Statistics =====")
+print(f"Number of employees: {len(employees)}")
+print(f"Mean salary: ${mean_salary:.2f}")
+print(f"Median salary: ${median_salary:.2f}")
+print(f"Mode salary: {mode_salary}")
+print(f"Highest salary: ${max_salary:.2f}")
+print(f"Lowest salary: ${min_salary:.2f}")
+print(f"Salary range: ${salary_range:.2f}")
+print(f"Variance: {variance_salary:.2f}")
+print(f"Standard deviation: {std_dev_salary:.2f}")
+print(f"Coefficient of variation (CV): {cv_salary:.2f}")
+print(f"25th percentile: ${percentile_25:.2f}")
+print(f"75th percentile: ${percentile_75:.2f}")
+print(f"90th percentile: ${percentile_90:.2f}")
+print(f"Skewness: {skewness_salary:.2f}")
+print(f"Kurtosis: {kurtosis_salary:.2f}")
+print(f"Z-scores: {np.round(z_scores, 2)}")
+
+# Visualizations
+plt.figure(figsize=(10,5))
+sns.histplot(salaries, kde=True, bins=10, color='skyblue')
+plt.title('Salary Distribution')
+plt.xlabel('Salary')
+plt.ylabel('Frequency')
+plt.show()
+
+plt.figure(figsize=(8,4))
+sns.boxplot(x=salaries, color='lightgreen')
+plt.title('Salary Boxplot')
+plt.show()
+
+# Advanced: PCA (though with 1D data, PCA is trivial; here as example)
+df_numeric = df[['Salary']]
+pca = PCA(n_components=1)
+pca.fit(df_numeric)
+explained_variance = pca.explained_variance_ratio_[0]
+print(f"\nPCA explained variance (1D Salary data): {explained_variance:.2f}")
+
+# Correlation example (if multiple numerical columns exist, here trivial)
+# For demonstration, we create a second column: 'Bonus'
+df['Bonus'] = df['Salary'] * np.random.uniform(0.05, 0.2, size=len(df))  # random bonus
+correlation_matrix = df[['Salary', 'Bonus']].corr()
+print("\nCorrelation matrix between Salary and Bonus:")
+print(correlation_matrix)
+
+sns.heatmap(correlation_matrix, annot=True, cmap='coolwarm')
+plt.title('Correlation Heatmap')
+plt.show()
